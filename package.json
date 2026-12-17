@@ -1,0 +1,1 @@
+{"name":"santuarios-de-eter","private":true,"scripts":{"check":"node --check src/simulation.js && node --check src/main.js && node --check server/match-room.mjs","server":"node server/server.mjs","start":"python3 -m http.server 8080","test":"node --test tests/*.test.mjs"},"type":"module","version":"1.0.0"}
