@@ -1,4 +1,4 @@
-import {ARENA,CARDS,UPGRADE,createMatch,playCard,step,validZone} from './simulation.js';
+import {ARENA,CARDS,UPGRADE,createMatch,playCard,step,validZone,upgradeCardTx} from './simulation.js';
 const cv=document.querySelector('#arena'),ctx=cv.getContext('2d');
 let collection=JSON.parse(localStorage.getItem('eter-collection')||'null')||{gold:300,cards:Object.fromEntries(Object.keys(CARDS).map(id=>[id,{level:1,dup:3}]))};
 const saveCol=()=>localStorage.setItem('eter-collection',JSON.stringify(collection));
@@ -76,8 +76,8 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(state,dt
 $('#restart').onclick=()=>{state=createMatch(Date.now()%100000,levels());rewarded=false;selected=null;particles=[];$('#msg').textContent='Nova batalha nos Santuários!';renderHand()};
 $('#mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊'};
 $('#lore').innerHTML=Object.values(CARDS).map(c=>`<p>${c.icon} <b>${c.name}</b> — ${c.faction} · ${c.role} · ◆${c.cost}<br><small>“${c.quote}”</small></p>`).join('');
-window.upgradeCard=id=>{const c=collection.cards[id],next=c.level+1,req=UPGRADE[next];if(!req||c.dup<req.dup||collection.gold<req.gold)return;
- c.dup-=req.dup;collection.gold-=req.gold;c.level=next;saveCol();renderCollection();beep(990,.15,'triangle',.07)};
+window.upgradeCard=id=>{const r=upgradeCardTx(collection,id,'up-'+id+'-'+collection.cards[id].level+'-'+Date.now());
+ if(!r.ok)return;collection=r.collection;saveCol();renderCollection();beep(990,.15,'triangle',.07)};
 function renderCollection(){$('#collection').innerHTML=`<p>🪙 <b>${collection.gold}</b> ouro · duplicadas evoluem cartas (+10% vida/dano por nível, até 11)</p>`+
  Object.values(CARDS).map(c=>{const col=collection.cards[c.id],req=UPGRADE[col.level+1];
  return `<p>${c.icon} <b>${c.name}</b> Nv.${col.level} · duplicadas: ${col.dup} ${req?`<button onclick="upgradeCard('${c.id}')" ${col.dup<req.dup||collection.gold<req.gold?'disabled':''}>Evoluir (${req.dup} dup + ${req.gold}🪙)</button>`:'· MAX'}</p>`}).join('')}

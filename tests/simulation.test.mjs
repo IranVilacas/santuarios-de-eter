@@ -29,3 +29,18 @@ test('níveis e duplicadas: escala +10%/nível e custos crescentes',()=>{
  const s=createMatch(4,{sentinela:5});s.ai=false;s.players.player.hand=['sentinela','lamina','pulso','cacadora'];s.players.player.elixir=10;
  playCard(s,'player','sentinela',180,400);assert.equal(s.units[0].level,5);
  assert.ok(s.units[0].maxHp>CARDS.sentinela.hp*1.35)});
+import {upgradeCardTx} from '../src/simulation.js';
+test('upgrade transacional: atômico, idempotente e sem débito parcial',()=>{
+ const col={gold:100,cards:{sentinela:{level:1,dup:5}}};
+ const r=upgradeCardTx(col,'sentinela','tx1');assert.equal(r.ok,true);
+ assert.equal(r.collection.cards.sentinela.level,2);assert.equal(r.collection.cards.sentinela.dup,3);
+ assert.equal(r.collection.gold,80);assert.equal(col.gold,100); // original intacta
+ const dup=upgradeCardTx(r.collection,'sentinela','tx1');assert.equal(dup.duplicate,true);
+ assert.equal(dup.collection.gold,80);
+ const poor={gold:0,cards:{sentinela:{level:1,dup:99}}};
+ const fail=upgradeCardTx(poor,'sentinela','tx2');assert.equal(fail.reason,'INSUFFICIENT_GOLD');
+ assert.equal(poor.cards.sentinela.dup,99);assert.equal(poor.cards.sentinela.level,1);
+ const max={gold:999999,cards:{lamina:{level:10,dup:2000}}};
+ const rm=upgradeCardTx(max,'lamina','tx3');assert.equal(rm.collection.cards.lamina.level,11);
+ assert.equal(rm.collection.cards.lamina.dup,0);assert.ok(rm.converted>0);
+ assert.equal(upgradeCardTx(rm.collection,'lamina','tx4').reason,'MAX_LEVEL')});

@@ -16,6 +16,25 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function shuffled(a,rng){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export const levelFactor=l=>1+(Math.max(1,Math.min(11,l||1))-1)*0.10;
+// Upgrade transacional: valida tudo antes, debita duplicadas+ouro e sobe o nível
+// numa única operação sobre uma cópia — falha não altera a coleção (atomicidade),
+// e txId repetido é idempotente (clique duplo/retry não cobra duas vezes).
+export function upgradeCardTx(collection,cardId,txId){
+  if(!collection||!CARDS[cardId])return{ok:false,reason:'UNKNOWN_CARD'};
+  if(txId&&collection.processedTx?.includes(txId))return{ok:true,duplicate:true,collection};
+  const cur=collection.cards?.[cardId];if(!cur)return{ok:false,reason:'NOT_OWNED'};
+  const next=cur.level+1,req=UPGRADE[next];
+  if(!req)return{ok:false,reason:'MAX_LEVEL'};
+  if(cur.dup<req.dup)return{ok:false,reason:'INSUFFICIENT_COPIES'};
+  if(collection.gold<req.gold)return{ok:false,reason:'INSUFFICIENT_GOLD'};
+  const nextCol=structuredClone(collection);
+  nextCol.cards[cardId].dup-=req.dup;nextCol.gold-=req.gold;nextCol.cards[cardId].level=next;
+  // Excedente no nível máximo vira ouro (5/cópia), sem travar progresso.
+  let converted=0;
+  if(next>=11&&nextCol.cards[cardId].dup>0){converted=nextCol.cards[cardId].dup;nextCol.gold+=converted*5;nextCol.cards[cardId].dup=0}
+  if(txId)nextCol.processedTx=[...(nextCol.processedTx||[]),txId].slice(-100);
+  return{ok:true,collection:nextCol,level:next,spent:req,converted};
+}
 export const UPGRADE={2:{dup:2,gold:20},3:{dup:4,gold:50},4:{dup:10,gold:150},5:{dup:20,gold:400},6:{dup:50,gold:1000},7:{dup:100,gold:2000},8:{dup:200,gold:4000},9:{dup:400,gold:8000},10:{dup:800,gold:20000},11:{dup:1000,gold:50000}};
 export function createMatch(seed=1,levels={}){
   let s=seed>>>0||1; const rng=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
