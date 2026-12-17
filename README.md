@@ -13,12 +13,22 @@ do gênero (baralho, recurso que regenera e torres).
 - Baralho de 8, mão de 4 + próxima carta, éter 0–10 (×2 no último minuto), 3 min + morte súbita
 - 2 Torres Guardiãs + Torre do Núcleo por lado; derrubar guardiã abre posicionamento avançado
 - Coleção: níveis 1–11, cartas duplicadas + ouro para evoluir (+10% vida/dano por nível), recompensas por partida; **baús** de Madeira/Real/Lendário (ouro + cópias sorteadas, raridade garantida nos maiores, teto de armazenamento por nível e conversão automática do excedente em ouro, tudo transacional e idempotente por txId); upgrade **transacional** (débito atômico de duplicadas+ouro, idempotente por txId, excedente no nível máximo vira ouro)
-- Arena viva: rio de éter animado, brasas, rachaduras em torres feridas, partículas, projéteis,
-  knockback/atordoamento, prévia de posicionamento e sons sintetizados (Web Audio, com mudo)
+- **Visual pseudo-3D (v2):** arena em perspectiva sobre ilha flutuante (penhasco, céu com ilhas
+  distantes), gramado texturizado tile a tile, estradas de pedra, rio de éter animado com pontes
+  de madeira (tábuas, postes, cordas e tochas acesas), árvores/rochas/cristais, torres-santuário
+  de pedra cilíndricas com ameias, estandartes, janelas acesas, cristal de éter flutuante,
+  rachaduras e fumaça conforme o dano, e **personagens vetoriais detalhados e animados**
+  (armadura/escudo/espada, arqueira encapuzada com arco, assassina de adagas duplas, faíscas
+  aladas, mortar com canhão, colosso de pedra com núcleo brilhante) — de costas subindo,
+  de frente descendo, com sombra, anel do time, retratos nas cartas e ordenação por profundidade.
+  Tudo desenhado por código em `src/render3d.js`, sem assets externos e sem copiar visuais de
+  nenhum jogo existente; partículas, tremida de tela, projéteis com brilho, knockback/
+  atordoamento, prévia fantasma de posicionamento e sons sintetizados (Web Audio, com mudo)
 
 ## Arquitetura
 - `src/simulation.js` — motor/simulação puro e compartilhado (regras, IA, torres, vitória)
-- `src/main.js` — renderização Canvas, HUD, partículas e áudio
+- `src/render3d.js` — renderização pseudo-3D (cenário, torres, personagens) em Canvas 2D
+- `src/main.js` — HUD, cartas com retratos, partículas, tremida de tela e áudio
 - `server/match-room.mjs` — **servidor autoritativo**: tick fixo 20 Hz, valida mão/éter/zona/seq,
   rejeita ações forjadas e emite snapshots `ARENA_STATE`
 - `server/server.mjs` — transporte de referência HTTP+SSE sem dependências
