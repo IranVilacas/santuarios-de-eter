@@ -78,15 +78,24 @@ $('#mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊'};
 $('#lore').innerHTML=Object.values(CARDS).map(c=>`<p>${c.icon} <b>${c.name}</b> — ${c.faction} · ${c.role} · ◆${c.cost}<br><small>“${c.quote}”</small></p>`).join('');
 window.upgradeCard=id=>{const r=upgradeCardTx(collection,id,'up-'+id+'-'+collection.cards[id].level+'-'+Date.now());
  if(!r.ok)return;collection=r.collection;saveCol();renderCollection();beep(990,.15,'triangle',.07)};
+
+// ChestOpener: UI dos baús (Madeira/Real/Lendário) ligada a openChestTx.
+const RARITY_LABEL={COMMON:'Comum',RARE:'Rara',EPIC:'Épica',LEGENDARY:'Lendária'};
+function renderChestOpener(){
+ $('#chestOpener').innerHTML='<div class="chestGrid">'+Object.values(CHESTS).map(c=>
+  `<div class="chest"><span class="ic">${c.icon}</span><b>${c.name}</b>
+   <small>${c.minGold}–${c.maxGold}🪙 · ${c.cardDraws} sorteios${c.guaranteedRarity?`<br>garante ${RARITY_LABEL[c.guaranteedRarity]}+`:''}</small>
+   <button onclick="openChest('${c.tier}')">Abrir</button></div>`).join('')+'</div>';
+}
 let chestMsg='';
 window.openChest=tier=>{const r=openChestTx(collection,tier,'chest-'+tier+'-'+Date.now());
  if(!r.ok)return;collection=r.collection;saveCol();
- chestMsg=`${CHESTS[tier].icon} ${CHESTS[tier].name}: +${r.gold.totalEarned}🪙 (${r.gold.base} base + ${r.gold.fromExcessCopies} de excedente)<br>`+
-  r.cards.map(c=>`${c.icon} ${c.name} ×${c.drawnCopies}${c.convertedCopies?` (${c.keptCopies} guardadas, ${c.convertedCopies} viraram ${c.goldFromExcess}🪙)`:''}`).join('<br>');
+ chestMsg=`${CHESTS[tier].icon} <b>${CHESTS[tier].name}</b> aberto: +${r.gold.totalEarned}🪙 (${r.gold.base} base + ${r.gold.fromExcessCopies} de excedente) · saldo ${r.gold.currentBalance}🪙<br>`+
+  r.cards.map(c=>`${c.icon} ${c.name} (${RARITY_LABEL[c.rarity]}) ×${c.drawnCopies}${c.convertedCopies?` — ${c.keptCopies} guardadas, ${c.convertedCopies} viraram ${c.goldFromExcess}🪙`:''}`).join('<br>');
+ const el=$('#chestResult');el.innerHTML=`<div class="pop">${chestMsg}</div>`;
  renderCollection();beep(1175,.2,'triangle',.07);burst(180,280,'#facc15',30)};
 function renderCollection(){$('#collection').innerHTML=`<p>🪙 <b>${collection.gold}</b> ouro · duplicadas evoluem cartas (+10% vida/dano por nível, até 11)</p>
-<p>${Object.values(CHESTS).map(c=>`<button onclick="openChest('${c.tier}')">${c.icon} Abrir ${c.name}</button>`).join(' ')}</p>
-${chestMsg?`<p>${chestMsg}</p>`:''}`+
+`+
  Object.values(CARDS).map(c=>{const col=collection.cards[c.id],req=UPGRADE[col.level+1];
  return `<p>${c.icon} <b>${c.name}</b> Nv.${col.level} · duplicadas: ${col.dup} ${req?`<button onclick="upgradeCard('${c.id}')" ${col.dup<req.dup||collection.gold<req.gold?'disabled':''}>Evoluir (${req.dup} dup + ${req.gold}🪙)</button>`:'· MAX'}</p>`}).join('')}
-renderCollection();renderHand();requestAnimationFrame(loop);
+renderChestOpener();renderCollection();renderHand();requestAnimationFrame(loop);

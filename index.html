@@ -12,6 +12,14 @@ button{cursor:pointer;border:0;border-radius:10px;padding:8px 11px;font-weight:7
 .card.sel{border-color:#facc15;transform:translateY(-5px);box-shadow:0 8px 18px #0008}.card:disabled{opacity:.45}.card .ic{font-size:27px}.card b{display:block;font-size:11px;line-height:1.15}.card small{color:#a5b4fc}
 .next{display:grid;place-items:center;background:#111827;border:1px dashed #64748b;border-radius:10px;font-size:24px}.next small{font-size:9px}
 #msg{min-height:22px;text-align:center;color:#fde68a;font-weight:700;margin:7px}
+#chests{background:#1e293bcc;border:1px solid #475569;border-radius:12px;padding:10px;margin-top:10px}
+#chests h2{font-size:16px;margin:2px 0 8px}.chestGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chest{background:linear-gradient(160deg,#334155,#1e293b);border:2px solid #64748b;border-radius:12px;padding:10px 6px;text-align:center}
+.chest .ic{font-size:34px;display:block}.chest b{display:block;font-size:12px}.chest small{color:#a5b4fc;display:block;font-size:10px;margin:3px 0 7px}
+.chest button{background:linear-gradient(90deg,#d97706,#f59e0b);color:#451a03;width:100%}
+#chestResult{margin-top:10px;font-size:13px;line-height:1.5}
+@keyframes chestPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.pop{animation:chestPop .45s ease}
 details{background:#1e293b;border-radius:12px;padding:10px;margin-top:10px}summary{font-weight:800;cursor:pointer}
 </style></head><body><main>
 <header><div><h1>✦ Santuários de Éter</h1><small>Ruínas flutuantes · arena 1v1 contra IA</small></div>
@@ -21,6 +29,7 @@ details{background:#1e293b;border-radius:12px;padding:10px;margin-top:10px}summa
 <div id="msg">Escolha uma carta e toque na sua metade da arena.</div>
 <div id="ether"><div id="etherFill"></div><span id="etherText">5 / 10</span></div>
 <div id="hand"></div>
+<section id="chests" aria-label="Baús"><h2>🎁 Baús de recompensa</h2><div id="chestOpener"></div><div id="chestResult" aria-live="polite"></div></section>
 <details><summary>Elenco, lore e como jogar</summary><div id="collection"></div><div id="lore"></div>
 <p>Derrube torres guardiãs para avançar o posicionamento. Derrubar o Núcleo vence na hora. No último minuto o éter regenera em dobro; empate vai para morte súbita.</p></details>
 </main><script type="module" src="./src/main.js"></script></body></html>
