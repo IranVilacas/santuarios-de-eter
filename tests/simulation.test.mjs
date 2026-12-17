@@ -44,3 +44,27 @@ test('upgrade transacional: atômico, idempotente e sem débito parcial',()=>{
  const rm=upgradeCardTx(max,'lamina','tx3');assert.equal(rm.collection.cards.lamina.level,11);
  assert.equal(rm.collection.cards.lamina.dup,0);assert.ok(rm.converted>0);
  assert.equal(upgradeCardTx(rm.collection,'lamina','tx4').reason,'MAX_LEVEL')});
+
+import {CHESTS,openChestTx,maxStorableCopies} from '../src/simulation.js';
+test('baús: sorteio, teto de cópias, conversão de excedente e idempotência',()=>{
+ const seq=[0,0,0, 0,0, 0,0, 0,0];let i=0;const rng=()=>seq[i++%seq.length];
+ const col={gold:10,cards:Object.fromEntries(DECK.map(id=>[id,{level:1,dup:0}]))};
+ col.cards.sentinela={level:11,dup:0}; // nível máximo: tudo converte
+ const r=openChestTx(col,'WOODEN','chest1',rng);
+ assert.equal(r.ok,true);assert.equal(r.gold.base,CHESTS.WOODEN.minGold);
+ assert.ok(r.cards.length>=1);
+ const sent=r.cards.find(c=>c.cardId==='sentinela');
+ if(sent){assert.equal(sent.keptCopies,0);assert.ok(sent.goldFromExcess>0)}
+ assert.equal(r.collection.gold,10+r.gold.totalEarned);
+ assert.equal(col.gold,10); // original intacta (atomicidade)
+ const dup=openChestTx(r.collection,'WOODEN','chest1',rng);
+ assert.equal(dup.duplicate,true);assert.equal(dup.collection.gold,r.collection.gold);
+ assert.equal(openChestTx(col,'NOPE','x',rng).reason,'INVALID_CHEST_TIER');
+ assert.equal(maxStorableCopies(11),0);assert.equal(maxStorableCopies(1),UPGRADE[2].dup*2);
+ // teto: carta cheia converte excedente
+ const full={gold:0,cards:{lamina:{level:1,dup:maxStorableCopies(1)}}};
+ const seq2=[.99,.99,.99,.99,.99,.99,.99,.99,.99];let j=0;
+ const r2=openChestTx(full,'LEGENDARY','chest2',()=>seq2[j++%seq2.length]);
+ assert.ok(r2.gold.totalEarned>=CHESTS.LEGENDARY.minGold);
+ for(const c of r2.cards)assert.ok(c.totalCopies<=maxStorableCopies(c.level)||c.keptCopies===0);
+});

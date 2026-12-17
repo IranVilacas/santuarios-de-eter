@@ -1,14 +1,14 @@
 // Santuários de Éter — simulação determinística compartilhada (cliente local, IA e servidor autoritativo).
 export const ARENA = { w: 360, h: 560, riverY: 280 };
 export const CARDS = {
-  sentinela:{id:'sentinela',name:'Sentinela de Ferro',cost:4,kind:'troop',faction:'Forja',role:'Tanque',hp:1450,dmg:105,speed:34,range:18,atk:1.1,radius:15,color:'#94a3b8',icon:'🛡',quote:'A linha não recua.'},
-  cacadora:{id:'cacadora',name:'Caçadora de Brasa',cost:3,kind:'troop',faction:'Brasa',role:'Distância',hp:520,dmg:92,speed:46,range:105,atk:.85,radius:11,color:'#f97316',icon:'🏹',quote:'Uma faísca basta.',projectile:true},
-  lamina:{id:'lamina',name:'Lâmina Veloz',cost:2,kind:'troop',faction:'Véu',role:'Assassina',hp:430,dmg:78,speed:78,range:16,atk:.55,radius:10,color:'#a78bfa',icon:'🗡',quote:'Você piscou.'},
-  enxame:{id:'enxame',name:'Enxame de Faíscas',cost:3,kind:'troop',faction:'Brasa',role:'Enxame',hp:190,dmg:52,speed:58,range:15,atk:.7,radius:8,color:'#facc15',icon:'✨',quote:'Somos muitas luzes.',count:5},
-  mortar:{id:'mortar',name:'Mortar de Cinzas',cost:4,kind:'structure',faction:'Forja',role:'Estrutura',hp:980,dmg:150,speed:0,range:135,atk:2.2,radius:16,color:'#78716c',icon:'🏯',quote:'Cinzas anunciam.',splash:42,projectile:true,life:35},
-  explosao:{id:'explosao',name:'Explosão Solar',cost:3,kind:'spell',faction:'Aurora',role:'Área',dmg:340,radius:72,color:'#fbbf24',icon:'☀',quote:'O céu responde.'},
-  pulso:{id:'pulso',name:'Pulso de Éter',cost:2,kind:'spell',faction:'Éter',role:'Controle',dmg:45,radius:78,color:'#22d3ee',icon:'◉',quote:'Respire. Recue.',knockback:34,stun:1.1},
-  colosso:{id:'colosso',name:'Colosso de Pedra',cost:5,kind:'troop',faction:'Raiz',role:'Cerco',hp:2300,dmg:210,speed:25,range:20,atk:1.5,radius:19,color:'#65a30d',icon:'🗿',quote:'A montanha caminha.',siege:true},
+  sentinela:{id:'sentinela',rarity:'COMMON',name:'Sentinela de Ferro',cost:4,kind:'troop',faction:'Forja',role:'Tanque',hp:1450,dmg:105,speed:34,range:18,atk:1.1,radius:15,color:'#94a3b8',icon:'🛡',quote:'A linha não recua.'},
+  cacadora:{id:'cacadora',rarity:'COMMON',name:'Caçadora de Brasa',cost:3,kind:'troop',faction:'Brasa',role:'Distância',hp:520,dmg:92,speed:46,range:105,atk:.85,radius:11,color:'#f97316',icon:'🏹',quote:'Uma faísca basta.',projectile:true},
+  lamina:{id:'lamina',rarity:'COMMON',name:'Lâmina Veloz',cost:2,kind:'troop',faction:'Véu',role:'Assassina',hp:430,dmg:78,speed:78,range:16,atk:.55,radius:10,color:'#a78bfa',icon:'🗡',quote:'Você piscou.'},
+  enxame:{id:'enxame',rarity:'COMMON',name:'Enxame de Faíscas',cost:3,kind:'troop',faction:'Brasa',role:'Enxame',hp:190,dmg:52,speed:58,range:15,atk:.7,radius:8,color:'#facc15',icon:'✨',quote:'Somos muitas luzes.',count:5},
+  mortar:{id:'mortar',rarity:'RARE',name:'Mortar de Cinzas',cost:4,kind:'structure',faction:'Forja',role:'Estrutura',hp:980,dmg:150,speed:0,range:135,atk:2.2,radius:16,color:'#78716c',icon:'🏯',quote:'Cinzas anunciam.',splash:42,projectile:true,life:35},
+  explosao:{id:'explosao',rarity:'EPIC',name:'Explosão Solar',cost:3,kind:'spell',faction:'Aurora',role:'Área',dmg:340,radius:72,color:'#fbbf24',icon:'☀',quote:'O céu responde.'},
+  pulso:{id:'pulso',rarity:'RARE',name:'Pulso de Éter',cost:2,kind:'spell',faction:'Éter',role:'Controle',dmg:45,radius:78,color:'#22d3ee',icon:'◉',quote:'Respire. Recue.',knockback:34,stun:1.1},
+  colosso:{id:'colosso',rarity:'EPIC',name:'Colosso de Pedra',cost:5,kind:'troop',faction:'Raiz',role:'Cerco',hp:2300,dmg:210,speed:25,range:20,atk:1.5,radius:19,color:'#65a30d',icon:'🗿',quote:'A montanha caminha.',siege:true},
 };
 export const DECK = Object.keys(CARDS);
 let uid=1;
@@ -36,6 +36,51 @@ export function upgradeCardTx(collection,cardId,txId){
   return{ok:true,collection:nextCol,level:next,spent:req,converted};
 }
 export const UPGRADE={2:{dup:2,gold:20},3:{dup:4,gold:50},4:{dup:10,gold:150},5:{dup:20,gold:400},6:{dup:50,gold:1000},7:{dup:100,gold:2000},8:{dup:200,gold:4000},9:{dup:400,gold:8000},10:{dup:800,gold:20000},11:{dup:1000,gold:50000}};
+
+// Baús transacionais: sorteio de ouro + cópias, teto de armazenamento por nível
+// (2× o custo do próximo upgrade; nível máximo = 0) e conversão automática do
+// excedente em ouro. Opera sobre cópia (atomicidade) e txId é idempotente.
+export const CHESTS={
+  WOODEN:{tier:'WOODEN',name:'Baú de Madeira',icon:'📦',minGold:40,maxGold:90,cardDraws:3,excessGoldPerCopy:15},
+  ROYAL:{tier:'ROYAL',name:'Baú Real',icon:'👑',minGold:120,maxGold:240,cardDraws:6,guaranteedRarity:'RARE',excessGoldPerCopy:25},
+  LEGENDARY:{tier:'LEGENDARY',name:'Baú Lendário',icon:'🏆',minGold:300,maxGold:550,cardDraws:8,guaranteedRarity:'EPIC',excessGoldPerCopy:40},
+};
+export const MAX_LEVEL=11;
+export function maxStorableCopies(level){if(level>=MAX_LEVEL)return 0;return (UPGRADE[level+1]?.dup??0)*2}
+const RARITY_RANK={COMMON:1,RARE:2,EPIC:3,LEGENDARY:4};
+export function openChestTx(collection,tier,txId,rng=Math.random){
+  const config=CHESTS[String(tier||'').toUpperCase()];
+  if(!collection||!config)return{ok:false,reason:'INVALID_CHEST_TIER'};
+  if(txId&&collection.processedTx?.includes(txId))return{ok:true,duplicate:true,collection};
+  const randInt=(a,b)=>a+Math.floor(rng()*(b-a+1));
+  const baseGold=randInt(config.minGold,config.maxGold);
+  const drawn={};
+  for(let i=0;i<config.cardDraws;i++){
+    let pool=DECK;
+    if(i===config.cardDraws-1&&config.guaranteedRarity){
+      const f=DECK.filter(id=>RARITY_RANK[CARDS[id].rarity]>=RARITY_RANK[config.guaranteedRarity]);
+      if(f.length)pool=f;
+    }
+    const id=pool[randInt(0,pool.length-1)];
+    drawn[id]=(drawn[id]||0)+randInt(1,3);
+  }
+  const nextCol=structuredClone(collection);nextCol.cards??={};
+  let convertedGold=0;const cards=[];
+  for(const [cardId,drawnCopies] of Object.entries(drawn)){
+    const cur=nextCol.cards[cardId]??{level:1,dup:0};
+    const space=Math.max(0,maxStorableCopies(cur.level)-cur.dup);
+    const keptCopies=Math.min(drawnCopies,space),convertedCopies=drawnCopies-keptCopies;
+    const goldFromExcess=convertedCopies*config.excessGoldPerCopy;
+    convertedGold+=goldFromExcess;
+    nextCol.cards[cardId]={level:cur.level,dup:cur.dup+keptCopies};
+    cards.push({cardId,name:CARDS[cardId].name,icon:CARDS[cardId].icon,rarity:CARDS[cardId].rarity,
+      drawnCopies,keptCopies,convertedCopies,goldFromExcess,level:cur.level,totalCopies:cur.dup+keptCopies});
+  }
+  const totalGold=baseGold+convertedGold;nextCol.gold=(nextCol.gold||0)+totalGold;
+  if(txId)nextCol.processedTx=[...(nextCol.processedTx||[]),txId].slice(-100);
+  return{ok:true,collection:nextCol,chestTier:config.tier,
+    gold:{base:baseGold,fromExcessCopies:convertedGold,totalEarned:totalGold,currentBalance:nextCol.gold},cards};
+}
 export function createMatch(seed=1,levels={}){
   let s=seed>>>0||1; const rng=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
   const mkPlayer=side=>{const d=shuffled(DECK,rng);return{side,elixir:5,hand:d.slice(0,4),queue:d.slice(4),crowns:0}};

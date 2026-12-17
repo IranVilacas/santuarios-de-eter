@@ -1,4 +1,4 @@
-import {ARENA,CARDS,UPGRADE,createMatch,playCard,step,validZone,upgradeCardTx} from './simulation.js';
+import {ARENA,CARDS,UPGRADE,createMatch,playCard,step,validZone,upgradeCardTx,CHESTS,openChestTx} from './simulation.js';
 const cv=document.querySelector('#arena'),ctx=cv.getContext('2d');
 let collection=JSON.parse(localStorage.getItem('eter-collection')||'null')||{gold:300,cards:Object.fromEntries(Object.keys(CARDS).map(id=>[id,{level:1,dup:3}]))};
 const saveCol=()=>localStorage.setItem('eter-collection',JSON.stringify(collection));
@@ -78,7 +78,15 @@ $('#mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊'};
 $('#lore').innerHTML=Object.values(CARDS).map(c=>`<p>${c.icon} <b>${c.name}</b> — ${c.faction} · ${c.role} · ◆${c.cost}<br><small>“${c.quote}”</small></p>`).join('');
 window.upgradeCard=id=>{const r=upgradeCardTx(collection,id,'up-'+id+'-'+collection.cards[id].level+'-'+Date.now());
  if(!r.ok)return;collection=r.collection;saveCol();renderCollection();beep(990,.15,'triangle',.07)};
-function renderCollection(){$('#collection').innerHTML=`<p>🪙 <b>${collection.gold}</b> ouro · duplicadas evoluem cartas (+10% vida/dano por nível, até 11)</p>`+
+let chestMsg='';
+window.openChest=tier=>{const r=openChestTx(collection,tier,'chest-'+tier+'-'+Date.now());
+ if(!r.ok)return;collection=r.collection;saveCol();
+ chestMsg=`${CHESTS[tier].icon} ${CHESTS[tier].name}: +${r.gold.totalEarned}🪙 (${r.gold.base} base + ${r.gold.fromExcessCopies} de excedente)<br>`+
+  r.cards.map(c=>`${c.icon} ${c.name} ×${c.drawnCopies}${c.convertedCopies?` (${c.keptCopies} guardadas, ${c.convertedCopies} viraram ${c.goldFromExcess}🪙)`:''}`).join('<br>');
+ renderCollection();beep(1175,.2,'triangle',.07);burst(180,280,'#facc15',30)};
+function renderCollection(){$('#collection').innerHTML=`<p>🪙 <b>${collection.gold}</b> ouro · duplicadas evoluem cartas (+10% vida/dano por nível, até 11)</p>
+<p>${Object.values(CHESTS).map(c=>`<button onclick="openChest('${c.tier}')">${c.icon} Abrir ${c.name}</button>`).join(' ')}</p>
+${chestMsg?`<p>${chestMsg}</p>`:''}`+
  Object.values(CARDS).map(c=>{const col=collection.cards[c.id],req=UPGRADE[col.level+1];
  return `<p>${c.icon} <b>${c.name}</b> Nv.${col.level} · duplicadas: ${col.dup} ${req?`<button onclick="upgradeCard('${c.id}')" ${col.dup<req.dup||collection.gold<req.gold?'disabled':''}>Evoluir (${req.dup} dup + ${req.gold}🪙)</button>`:'· MAX'}</p>`}).join('')}
 renderCollection();renderHand();requestAnimationFrame(loop);

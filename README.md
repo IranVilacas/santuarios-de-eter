@@ -12,7 +12,7 @@ do gênero (baralho, recurso que regenera e torres).
   Mortar de Cinzas, Explosão Solar, Pulso de Éter e Colosso de Pedra
 - Baralho de 8, mão de 4 + próxima carta, éter 0–10 (×2 no último minuto), 3 min + morte súbita
 - 2 Torres Guardiãs + Torre do Núcleo por lado; derrubar guardiã abre posicionamento avançado
-- Coleção: níveis 1–11, cartas duplicadas + ouro para evoluir (+10% vida/dano por nível), recompensas por partida; upgrade **transacional** (débito atômico de duplicadas+ouro, idempotente por txId, excedente no nível máximo vira ouro)
+- Coleção: níveis 1–11, cartas duplicadas + ouro para evoluir (+10% vida/dano por nível), recompensas por partida; **baús** de Madeira/Real/Lendário (ouro + cópias sorteadas, raridade garantida nos maiores, teto de armazenamento por nível e conversão automática do excedente em ouro, tudo transacional e idempotente por txId); upgrade **transacional** (débito atômico de duplicadas+ouro, idempotente por txId, excedente no nível máximo vira ouro)
 - Arena viva: rio de éter animado, brasas, rachaduras em torres feridas, partículas, projéteis,
   knockback/atordoamento, prévia de posicionamento e sons sintetizados (Web Audio, com mudo)
 
