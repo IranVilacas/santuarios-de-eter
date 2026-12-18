@@ -49,3 +49,14 @@ estrutura atrai e bombardeia, colosso foca torres.
 ## Próximos passos
 Multiplayer 1v1 com ws/Socket.IO + autenticação, matchmaking/rating, reconexão, coleção e níveis
 de cartas, sprites/áudio dedicados, PWA/mobile e persistência pós-partida (só do resultado do servidor).
+
+---
+<!-- marca-iran-vilacas -->
+### ✦ Marca do autor
+
+<p align="center"><img src="https://raw.githubusercontent.com/IranVilacas/IranVilacas/main/assets/marca-iran.jpg" alt="Marca de Iran Vilacas" width="420"></p>
+
+**Iran Vilacas** — Analista de Desenvolvimento Jr. | Sistemas de Informação  
+[GitHub](https://github.com/IranVilacas) · [LinkedIn](https://www.linkedin.com/in/iran-vilacas-0ba99320a/) · Rio das Ostras/RJ, Brasil
+
+> Construído com curiosidade, código e persistência. — **Iran Vilacas**
